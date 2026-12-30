@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -7,24 +8,22 @@ import { docHref, imgHref, type Doc, type Sheet as SheetData, type Tree } from '
 import { itemsOf, siblings } from '@/lib/folders';
 import { Sheet } from '@/components/Sheet';
 import { Crumbs } from '@/components/Browse';
+import { Pages } from '@/components/Pages';
+import { Prose } from '@/components/Prose';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ p?: string }> };
+type Props = { params: Promise<{ id: string }> };
 
-const load = async (raw: string) => {
+const load = cache(async (raw: string) => {
   let id: string;
   try { id = decodeURIComponent(raw); } catch { return null; }
   if (!/^[A-Za-z0-9.]{1,200}$/.test(id)) return null;
   return apiOrNull<Doc>(`/v1/docs/${encodeURIComponent(id)}`);
-};
+});
 const short = (id: string) => id.split('.').pop()!;
-/** Muitas páginas já começam com um título igual ao nome; aí não repetimos. */
-const startsWithTitle = (page: Doc) => {
-  const m = /^\s*(?:<(?:section|div|article)[^>]*>\s*)*<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/i.exec(String(page.body.html ?? ''));
-  const norm = (t: string) => t.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim().toLocaleLowerCase('pt-BR');
-  return !!m && norm(m[1]!) === norm(page.name);
-};
+/** O nome da página já aparece no seletor; só vira título quando o texto não começa com um. */
+const startsWithTitle = (page: Doc) => /^\s*(?:<(?:section|div|article)[^>]*>\s*)*<h[1-4][\s>]/i.test(String(page.body.html ?? ''));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const doc = await load((await params).id);
@@ -42,7 +41,7 @@ function PageBody({ page }: { page: Doc }) {
       </figure>
     );
   }
-  return <div className="prose" dangerouslySetInnerHTML={{ __html: String(b.html ?? '') }} />;
+  return <Prose html={String(b.html ?? '')} id={`t${short(page.id)}`} toc />;
 }
 
 type Near = { id: string; name: string; href?: string } | null;
@@ -57,7 +56,7 @@ function Neighbors({ prev, next, label }: { prev: Near; next: Near; label: strin
   );
 }
 
-export default async function DocPage({ params, searchParams }: Props) {
+export default async function DocPage({ params }: Props) {
   const doc = await load((await params).id);
   if (!doc) notFound();
 
@@ -71,12 +70,12 @@ export default async function DocPage({ params, searchParams }: Props) {
   if (doc.kind === 'actor') {
     const sib = siblings(itemsOf(tree, 'f'), doc.id);
     return (
-      <>
+      <div className="sheet-page">
         <Crumbs kind="f" path={folder} />
         <p className="tags">{lock}{doc.isMine ? <span className="badge mine">sua ficha</span> : null}</p>
         <Sheet name={doc.name} img={(doc.body.img as string) ?? null} type={String(doc.body.type)} sheet={doc.body.sheet as SheetData} />
         <Neighbors prev={sib.prev} next={sib.next} label="Outras fichas da pasta" />
-      </>
+      </div>
     );
   }
 
@@ -90,43 +89,26 @@ export default async function DocPage({ params, searchParams }: Props) {
   }
 
   const pages = doc.children;
-  const wanted = (await searchParams).p;
-  const at = Math.max(0, pages.findIndex((p) => short(p.id) === wanted));
-  const page = pages[at];
-  const href = (i: number) => `${docHref(doc.id)}?p=${short(pages[i]!.id)}`;
   const sib = siblings(itemsOf(tree, 'd'), doc.id);
 
   return (
-    <article>
+    <article className="reading">
       <Crumbs kind="d" path={folder} />
       <h1>{doc.name} {lock}</h1>
 
-      {pages.length > 1 && (
-        <nav className="tabs" aria-label="Páginas do diário">
-          {pages.map((p, i) => (
-            <Link key={p.id} href={href(i)} className={i === at ? 'tab on' : 'tab'} aria-current={i === at ? 'page' : undefined}>
-              {p.name}{!p.isPublic && doc.isPublic && me ? ' · restrito' : ''}
-            </Link>
+      {pages.length ? (
+        <Pages tabs={pages.map((p) => ({ key: short(p.id), name: p.name, restricted: !p.isPublic && doc.isPublic && !!me }))}>
+          {pages.map((p) => (
+            <div key={p.id}>
+              {pages.length > 1 && !startsWithTitle(p) && <h2 className="page-title">{p.name}</h2>}
+              <PageBody page={p} />
+            </div>
           ))}
-        </nav>
-      )}
-
-      {page ? (
-        <section className="page">
-          {pages.length > 1 && !startsWithTitle(page) && <h2 className="page-title">{page.name}</h2>}
-          <PageBody page={page} />
-        </section>
+        </Pages>
       ) : (
         <p className="muted">Este diário não tem páginas que você possa ler.</p>
       )}
 
-      {pages.length > 1 && (
-        <Neighbors
-          label="Páginas"
-          prev={at > 0 ? { id: pages[at - 1]!.id, name: pages[at - 1]!.name, href: href(at - 1) } : null}
-          next={at < pages.length - 1 ? { id: pages[at + 1]!.id, name: pages[at + 1]!.name, href: href(at + 1) } : null}
-        />
-      )}
       {(sib.prev || sib.next) && <p className="eyebrow near-label">Na mesma pasta</p>}
       <Neighbors prev={sib.prev} next={sib.next} label="Diários da mesma pasta" />
     </article>

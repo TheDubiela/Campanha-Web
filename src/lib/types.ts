@@ -22,6 +22,17 @@ export interface Doc {
   children: Doc[];
 }
 
+export interface Action {
+  name: string;
+  type: string;
+  toHit: string | null;
+  save: { dc: number; abilities: string[] } | null;
+  damage: { formula: string; type: string | null; label: string }[];
+  activation: string | null;
+  range: string | null;
+}
+
+/** Os campos opcionais não existem em retratos enviados por versões antigas da macro. */
 export interface SheetItem {
   name: string;
   type: string;
@@ -30,6 +41,10 @@ export interface SheetItem {
   uses: string | null;
   level: number | null;
   descriptionHtml: string;
+  recovery?: string[];
+  actions?: Action[];
+  properties?: string[];
+  spell?: { school: string | null; components: string; time: string | null; range: string; duration: string; target: string; concentration: boolean; ritual: boolean; prepared: number | boolean | null } | null;
 }
 
 export interface Sheet {
@@ -54,6 +69,18 @@ export interface Sheet {
   inventory: SheetItem[];
   spells: SheetItem[];
   biographyHtml: string;
+  resistanceKeys?: string[];
+  immunityKeys?: string[];
+  vulnerabilityKeys?: string[];
+  conditionImmunities?: string[];
+  speeds?: Record<string, number>;
+  senses?: Record<string, number>;
+  passivePerception?: number | null;
+  size?: string | null;
+  cr?: number | null;
+  creatureType?: string | null;
+  casting?: { dc: number; attack: number | null } | null;
+  slots?: { level: number; pact: boolean; value: number; max: number }[];
 }
 
 export const docHref = (id: string) => `/doc/${encodeURIComponent(id)}`;
