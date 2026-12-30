@@ -45,7 +45,8 @@ export function InviteForm() {
       <p>Convite para <b>{info.foundryUser}</b>. Escolha como vai entrar no site.</p>
       <form className="stack" action={act}>
         <input type="hidden" name="token" value={token} />
-        <label>Nome de usuário<input name="username" autoComplete="username" required minLength={3} maxLength={32} pattern="[a-z0-9_.\-]{3,32}" title="letras minúsculas, números, ponto, hífen ou _" autoCapitalize="none" /></label>
+        <label>Nome de usuário<input name="username" autoComplete="username" required minLength={3} maxLength={32} pattern="[A-Za-z0-9_.\-]{3,32}" title="letras, números, ponto, hífen ou _ (sem espaço nem acento)" autoCapitalize="none" /></label>
+        <p className="muted" style={{ margin: '-0.5rem 0 0', fontSize: '0.85rem' }}>Maiúsculas viram minúsculas: Dubiela entra como dubiela.</p>
         <label>Senha (mínimo 10 caracteres)<input name="password" type="password" autoComplete="new-password" required minLength={10} /></label>
         <label>Repita a senha<input name="confirm" type="password" autoComplete="new-password" required minLength={10} /></label>
         <Status s={s} />
