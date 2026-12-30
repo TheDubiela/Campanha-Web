@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
-import { acceptInvite, changePassword, createInvite, inspectInvite, login, type FormState } from '@/app/actions';
+import { acceptInvite, changePassword, createInvite, inspectInvite, login, saveJoinUrl, type FormState } from '@/app/actions';
 
 function Status({ s }: { s: FormState }) {
   if (s?.error) return <p className="err" role="alert">{s.error}</p>;
@@ -85,6 +85,20 @@ export function InviteButton({ foundryUserId, label }: { foundryUserId: string; 
         </span>
       )}
       {s?.error && <span className="err">{s.error}</span>}
+    </form>
+  );
+}
+
+export function JoinUrlForm({ current }: { current: string }) {
+  const [s, act, busy] = useActionState(saveJoinUrl, undefined);
+  const [v, setV] = useState(current);
+  return (
+    <form action={act} className="stack" style={{ maxWidth: 560 }}>
+      <label>Link de convite da campanha no D&amp;D Beyond
+        <input name="url" type="url" value={v} onChange={(e) => setV(e.target.value)} placeholder="https://www.dndbeyond.com/campaigns/join/..." />
+      </label>
+      <Status s={s} />
+      <span><button disabled={busy}>{busy ? 'Salvando...' : 'Salvar'}</button></span>
     </form>
   );
 }

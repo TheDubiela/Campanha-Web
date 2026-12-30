@@ -1,8 +1,9 @@
 import { notFound } from 'next/navigation';
-import { api } from '@/lib/api';
+import Link from 'next/link';
+import { api, apiOrNull } from '@/lib/api';
 import { revokeAccount } from '@/app/actions';
 import { currentUser } from '@/lib/session';
-import { InviteButton } from '@/components/Forms';
+import { InviteButton, JoinUrlForm } from '@/components/Forms';
 
 export const metadata = { title: 'Mestre', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -18,6 +19,7 @@ const when = (d: string | null) =>
 export default async function Mestre() {
   if ((await currentUser())?.role !== 'gm') notFound();
   const { players, lastSnapshot: s } = await api<Players>('/v1/admin/players');
+  const settings = await apiOrNull<{ characterJoinUrl: string | null }>('/v1/settings');
   return (
     <>
       <h1>Painel do mestre</h1>
@@ -46,6 +48,13 @@ export default async function Mestre() {
           </div>
         </div>
       ))}
+      {settings && (
+        <>
+          <h2>Criação de personagem</h2>
+          <p className="muted">Aparece só para jogadores logados, junto do <Link href="/criar">guia de criação</Link>.</p>
+          <JoinUrlForm current={settings.characterJoinUrl ?? ''} />
+        </>
+      )}
     </>
   );
 }

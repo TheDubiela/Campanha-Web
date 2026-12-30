@@ -31,6 +31,13 @@ export default async function Home() {
         </form>
       </section>
 
+      {me?.role === 'player' && !mine.length && (
+        <Link href="/f" className="card tile">
+          <span className="ph">+</span>
+          <span><b>Você ainda não tem ficha</b><br /><span className="muted small">veja como criar seu personagem ›</span></span>
+        </Link>
+      )}
+
       {mine.length > 0 && (
         <section>
           <h2>Suas fichas</h2>

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { api } from '@/lib/api';
 import { currentUser } from '@/lib/session';
 import { docHref, imgHref, type Tree } from '@/lib/types';
+import { CreateGuide } from './CreateGuide';
 import { FilterList } from './FilterList';
 import { folderHref, folderView, itemsOf, type Item, type Kind, type SubFolder } from '@/lib/folders';
 
@@ -62,15 +63,21 @@ export async function FolderPage({ kind, raw }: { kind: Kind; raw?: string[] }) 
   const [tree, me] = await Promise.all([api<Tree>('/v1/tree'), currentUser()]);
   const { folders, items, total } = folderView(itemsOf(tree, kind), path);
   if (path.length && !total) notFound();
+  // Na página de fichas: quem joga e ainda não tem ficha vê o guia; os demais, só um atalho.
+  const root = kind === 'f' && !path.length;
+  const needsSheet = root && me?.role === 'player' && !tree.actors.some((a) => a.isMine);
   return (
     <>
       <Crumbs kind={kind} path={path.slice(0, -1)} />
       <h1>{path.at(-1) ?? ROOT[kind]}</h1>
-      <p className="muted">{total} {kind === 'd' ? (total === 1 ? 'diário' : 'diários') : (total === 1 ? 'ficha' : 'fichas')}</p>
+      {(total > 0 || !root) && <p className="muted">{total} {kind === 'd' ? (total === 1 ? 'diário' : 'diários') : (total === 1 ? 'ficha' : 'fichas')}</p>}
+      {root && !me && <p className="card">Joga na campanha? <Link href="/entrar?next=/f">Entre</Link> para ver a sua ficha ou criar uma.</p>}
+      {needsSheet && <CreateGuide />}
+      {root && me && !needsSheet && <p><Link href="/criar">Como criar um personagem ›</Link></p>}
       <FolderCards kind={kind} folders={folders} />
       {folders.length > 0 && items.length > 0 && <h2>Nesta pasta</h2>}
       <FilterList count={items.length}><ItemList items={items} showLock={!!me} /></FilterList>
-      {!total && <p className="muted">Nada aqui ainda.</p>}
+      {!total && !root && <p className="muted">Nada aqui ainda.</p>}
     </>
   );
 }

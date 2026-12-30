@@ -122,3 +122,13 @@ export async function deleteComment(id: string): Promise<FormState> {
   refresh();
   return { ok: '1' };
 }
+
+export async function saveJoinUrl(_: FormState, f: FormData): Promise<FormState> {
+  await requireGm();
+  try {
+    await api('/v1/settings', { method: 'PUT', body: { characterJoinUrl: field(f, 'url').trim() } });
+    return { ok: 'Link salvo.' };
+  } catch (e) {
+    return { error: message(e) };
+  }
+}
