@@ -85,3 +85,16 @@ export interface Sheet {
 
 export const docHref = (id: string) => `/doc/${encodeURIComponent(id)}`;
 export const imgHref = (sha: string) => `/img/${sha}`;
+
+export interface Comment {
+  id: string;
+  docId: string;
+  author: string;
+  authorIsGm: boolean;
+  text: string;
+  createdAt: string;
+  editedAt: string | null;
+  canEdit: boolean;
+  canDelete: boolean;
+}
+export type RecentComment = Comment & { pageName: string; journalName: string | null };

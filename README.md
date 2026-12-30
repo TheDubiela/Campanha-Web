@@ -9,6 +9,7 @@ Site da minha campanha de D&D 5e numa Grécia mítica: atlas das cidades, regras
 ## Como funciona
 
 - **Next.js 16 (App Router):** as páginas são renderizadas no servidor e só ele fala com a API. O navegador nunca recebe o endereço da API nem o token, que fica num cookie `httpOnly` e `SameSite=Lax`.
+- **Comentários:** cada página de diário tem uma seção para jogadores logados que podem ler aquela página. O texto é exibido sem interpretar HTML.
 - **Imagens:** passam pela rota `/img/[sha]`, que repassa o login de quem pede. Imagem restrita só sai para quem pode ver e nunca vai para cache público.
 - **Login, convite e troca de senha:** são Server Actions, que já checam a origem do pedido contra CSRF. O token do convite fica depois do `#` no link, então nunca chega a um servidor, e é apagado da barra de endereço assim que a página abre.
 - **Cabeçalhos de segurança:** CSP restrita, `frame-ancestors 'none'`, HSTS e `nosniff`.

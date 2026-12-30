@@ -81,3 +81,44 @@ export async function revokeAccount(f: FormData) {
   await api(`/v1/admin/accounts/${encodeURIComponent(field(f, 'id'))}/revoke`, { method: 'POST', body: {} });
   revalidatePath('/mestre');
 }
+
+const DOC = /^JournalEntry\.[A-Za-z0-9]{16}\.JournalEntryPage\.[A-Za-z0-9]{16}$/;
+const UUID = /^[0-9a-f-]{36}$/;
+const refresh = () => revalidatePath('/doc/[id]', 'page');
+/** Texto do comentário; o limite de verdade é da API, este só evita mandar um arquivo inteiro. */
+const commentText = (f: FormData) => String(f.get('text') ?? '').replace(/\r\n/g, '\n').slice(0, 5000);
+
+export async function addComment(_: FormState, f: FormData): Promise<FormState> {
+  const doc = field(f, 'doc');
+  if (!DOC.test(doc)) return { error: 'Página inválida.' };
+  try {
+    await api(`/v1/docs/${encodeURIComponent(doc)}/comments`, { body: { text: commentText(f) } });
+  } catch (e) {
+    return { error: e instanceof ApiError && e.status === 401 ? 'Sua sessão terminou. Entre de novo para comentar.' : message(e) };
+  }
+  refresh();
+  return { ok: String(Date.now()) };
+}
+
+export async function editComment(_: FormState, f: FormData): Promise<FormState> {
+  const id = field(f, 'id');
+  if (!UUID.test(id)) return { error: 'Comentário inválido.' };
+  try {
+    await api(`/v1/comments/${id}`, { method: 'PATCH', body: { text: commentText(f) } });
+  } catch (e) {
+    return { error: message(e) };
+  }
+  refresh();
+  return { ok: String(Date.now()) };
+}
+
+export async function deleteComment(id: string): Promise<FormState> {
+  if (!UUID.test(id)) return { error: 'Comentário inválido.' };
+  try {
+    await api(`/v1/comments/${id}`, { method: 'DELETE' });
+  } catch (e) {
+    return { error: message(e) };
+  }
+  refresh();
+  return { ok: '1' };
+}

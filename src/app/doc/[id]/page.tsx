@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { api, apiOrNull } from '@/lib/api';
 import { currentUser } from '@/lib/session';
-import { docHref, imgHref, type Doc, type Sheet as SheetData, type Tree } from '@/lib/types';
+import { docHref, imgHref, type Comment, type Doc, type Sheet as SheetData, type Tree } from '@/lib/types';
 import { itemsOf, siblings } from '@/lib/folders';
 import { Sheet } from '@/components/Sheet';
 import { Crumbs } from '@/components/Browse';
+import { Comments } from '@/components/Comments';
 import { Pages } from '@/components/Pages';
+import { when } from '@/lib/when';
 import { Prose } from '@/components/Prose';
 
 export const dynamic = 'force-dynamic';
@@ -89,6 +91,8 @@ export default async function DocPage({ params }: Props) {
   }
 
   const pages = doc.children;
+  // null: visitante, ou API ainda sem comentários.
+  const comments = me ? (await apiOrNull<{ comments: Comment[] }>(`/v1/docs/${encodeURIComponent(doc.id)}/comments`))?.comments ?? null : null;
   const sib = siblings(itemsOf(tree, 'd'), doc.id);
 
   return (
@@ -102,6 +106,15 @@ export default async function DocPage({ params }: Props) {
             <div key={p.id}>
               {pages.length > 1 && !startsWithTitle(p) && <h2 className="page-title">{p.name}</h2>}
               <PageBody page={p} />
+              {(!me || comments) && (
+                <Comments
+                  doc={p.id}
+                  me={me ? me.foundryUserName ?? me.username : null}
+                  loginHref={`/entrar?next=${encodeURIComponent(`${docHref(doc.id)}?p=${short(p.id)}`)}`}
+                  restricted={!p.isPublic}
+                  items={(comments ?? []).filter((c) => c.docId === p.id).map((c) => ({ ...c, when: when(c.createdAt) }))}
+                />
+              )}
             </div>
           ))}
         </Pages>

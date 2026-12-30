@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { api } from '@/lib/api';
+import { api, apiOrNull } from '@/lib/api';
 import { currentUser } from '@/lib/session';
-import { docHref, imgHref, type Tree } from '@/lib/types';
+import { docHref, imgHref, type RecentComment, type Tree } from '@/lib/types';
+import { when } from '@/lib/when';
 import { folderHref, folderView, itemsOf } from '@/lib/folders';
 import { FolderCards, ItemList } from '@/components/Browse';
 
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const [me, tree] = await Promise.all([currentUser(), api<Tree>('/v1/tree')]);
+  const recent = me ? (await apiOrNull<{ comments: RecentComment[] }>('/v1/comments/recent'))?.comments ?? [] : [];
   const mine = tree.actors.filter((a) => a.isMine);
   const diaries = folderView(itemsOf(tree, 'd'), []);
   const sheets = folderView(itemsOf(tree, 'f'), []);
@@ -51,6 +53,18 @@ export default async function Home() {
         <FolderCards kind="d" folders={diaries.folders} />
         <ItemList items={diaries.items} showLock={!!me} />
       </section>
+
+      {recent.length > 0 && (
+        <section>
+          <h2>Comentários recentes</h2>
+          {recent.map((c) => (
+            <Link key={c.id} href={docHref(c.docId)} className="recent">
+              <span><b>{c.author}</b> em {c.journalName && c.journalName !== c.pageName ? `${c.journalName}, ${c.pageName}` : c.pageName}<small>{when(c.createdAt)}</small></span>
+              <span className="recent-text">{c.text}</span>
+            </Link>
+          ))}
+        </section>
+      )}
 
       {others > 0 && (
         <section>
