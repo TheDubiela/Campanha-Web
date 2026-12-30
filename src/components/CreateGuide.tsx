@@ -21,6 +21,7 @@ const SECONDARY: Race[] = [
 ];
 const TERTIARY: Race[] = [
   ['Aasimar', 'toque divino com asas e dano extra: Acid, Cold, Fire, Lightning, Necrotic, Poison, Psychic, Radiant ou Thunder'],
+  ['Tiefling', 'herança de outros planos, com magias e resistência: Acid, Cold, Fire, Lightning, Necrotic, Poison, Psychic ou Thunder'],
   ['Reborn', 'morreu e voltou'],
   ['Dhampir', 'mordida de vampiro e anda pelas paredes'],
   ['Dragonborn', 'sopro de dragão e, no nível 5, asas'],
@@ -53,7 +54,7 @@ export async function CreateGuide({ intro = true }: { intro?: boolean }) {
         <li>
           <h3>Escolha a raça principal</h3>
           <p>Use as raças dos livros, do jeito normal. Elfos escolhem a linhagem como sempre.</p>
-          <p>Só não valem como principal: <b>Half-Elf, Half-Orc, Aasimar, Reborn, Dhampir, Dragonborn e Kobold</b>. Essas entram como mistura, no passo 3.</p>
+          <p>Só não valem como principal: <b>Half-Elf, Half-Orc, Aasimar, Tiefling, Reborn, Dhampir, Dragonborn e Kobold</b>. Essas entram como mistura, no passo 3.</p>
         </li>
         <li>
           <h3>Pense na mistura, se quiser</h3>
