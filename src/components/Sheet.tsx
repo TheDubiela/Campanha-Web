@@ -1,6 +1,7 @@
 import type { Action, Sheet as SheetData, SheetItem } from '@/lib/types';
 import { imgHref } from '@/lib/types';
-import { ABBR, ABILITY, ACTIVATION, COIN, CREATURE, DAMAGE, LANGUAGE, RECOVERY, SCHOOL, SENSE, SIZE, SKILL, SPEED, tr, units } from '@/lib/labels';
+import { ABBR, ABILITY, ACTIVATION, COIN, CREATURE, DAMAGE, LANGUAGE, RECOVERY, SCHOOL, SENSE, SIZE, SKILL, SPEED, condition, tr, units } from '@/lib/labels';
+import { Hoplon, Icon } from './Icons';
 import { Prose } from './Prose';
 
 const sign = (n: number | null | undefined) => (n == null ? '—' : n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
@@ -66,10 +67,10 @@ function Item({ i }: { i: SheetItem }) {
   );
 }
 
-function Section({ title, note, open, children }: { title: string; note?: React.ReactNode; open?: boolean; children: React.ReactNode }) {
+function Section({ title, icon, note, open, children }: { title: string; icon: string; note?: React.ReactNode; open?: boolean; children: React.ReactNode }) {
   return (
     <details className="sec" open={open}>
-      <summary><h2>{title}</h2>{note != null && note !== '' && <span className="sec-note">{note}</span>}</summary>
+      <summary><Icon name={icon} /><h2>{title}</h2>{note != null && note !== '' && <span className="sec-note">{note}</span>}</summary>
       <div className="sec-body">{children}</div>
     </details>
   );
@@ -81,7 +82,7 @@ function Spells({ s }: { s: SheetData }) {
   const levels = [...new Set(s.spells.map((x) => x.level ?? 0))].sort((a, b) => a - b);
   const pact = s.slots?.find((x) => x.pact);
   return (
-    <Section title="Magias" note={s.spells.length}>
+    <Section title="Magias" icon="star" note={s.spells.length}>
       {s.casting && <p className="cast"><span className="chip save">CD {s.casting.dc}</span> {s.casting.attack != null && <span className="chip hit">{sign(s.casting.attack)} <small>ataque</small></span>}
         {pact && <span className="chip">pacto {pact.value}/{pact.max}</span>}</p>}
       {levels.map((l) => {
@@ -112,7 +113,7 @@ export function Sheet({ name, img, sheet: s, type }: { name: string; img: string
     ['Resistências', dmg(s.resistanceKeys, s.resistances)],
     ['Imunidades', dmg(s.immunityKeys)],
     ['Vulnerabilidades', dmg(s.vulnerabilityKeys)],
-    ['Imune às condições', (s.conditionImmunities ?? []).join(', ')],
+    ['Imune às condições', (s.conditionImmunities ?? []).map(condition).filter(Boolean).join(', ')],
     ['Idiomas', (s.languages ?? []).map((l) => tr(LANGUAGE, l.toLowerCase(), l)).join(', ')],
   ] as [string, string][]).filter(([, v]) => v);
   const hp = s.hp ?? { value: null, max: null, temp: 0 };
@@ -123,49 +124,52 @@ export function Sheet({ name, img, sheet: s, type }: { name: string; img: string
 
   return (
     <article className="sheet">
-      <div className="sheet-head">
-        {img ? <img src={imgHref(img)} alt="" /> : null}
-        <div>
-          <h1>{name}</h1>
-          <p className="muted">{sub.filter(Boolean).join(' · ')}</p>
+      <header className="hero-card">
+        <div className="hero-top">
+          {img ? <span className="portrait"><img src={imgHref(img)} alt="" /></span> : null}
+          <div className="hero-id">
+            <h1>{name}</h1>
+            <p>{sub.filter(Boolean).join(' · ')}</p>
+          </div>
         </div>
-      </div>
-
-      <div className="hp" aria-label="Pontos de vida">
-        <div className="hp-bar"><i style={{ width: `${pct}%` }} /></div>
-        <span><b>{hp.value ?? '—'}</b> / {hp.max ?? '—'} PV{hp.temp ? ` (+${hp.temp} temp.)` : ''}</span>
-      </div>
-
-      <div className="stats">
-        <div className="stat"><b>{s.ac ?? '—'}</b><small>CA</small></div>
-        <div className="stat"><b>{sign(s.initiative)}</b><small>Iniciativa</small></div>
-        <div className="stat"><b>{walk ?? '—'}</b><small>Desloc. (pés)</small></div>
-        <div className="stat"><b>{sign(s.prof)}</b><small>Profic.</small></div>
-        {s.passivePerception != null && <div className="stat"><b>{s.passivePerception}</b><small>Percep. passiva</small></div>}
-      </div>
+        <div className="hp" aria-label="Pontos de vida">
+          <div className="hp-row"><span>Pontos de vida</span><span><b>{hp.value ?? '—'}</b> / {hp.max ?? '—'}{hp.temp ? ` (+${hp.temp} temp.)` : ''}</span></div>
+          <div className={`hp-bar ${pct <= 25 ? 'low' : pct <= 50 ? 'mid' : ''}`}><i style={{ width: `${pct}%` }} /></div>
+        </div>
+        <div className="vitals">
+          <Hoplon><b>{s.ac ?? '—'}</b><small>CA</small></Hoplon>
+          <div className="vital"><Icon name="bolt" /><b>{sign(s.initiative)}</b><small>Iniciativa</small></div>
+          <div className="vital"><Icon name="wing" /><b>{walk ?? '—'}<em>pés</em></b><small>Desloc.</small></div>
+          <div className="vital"><Icon name="laurel" /><b>{sign(s.prof)}</b><small>Proficiência</small></div>
+          {s.passivePerception != null && <div className="vital"><Icon name="eye" /><b>{s.passivePerception}</b><small>Percepção</small></div>}
+        </div>
+      </header>
 
       <div className="abil">
         {Object.entries(s.abilities ?? {}).map(([k, a]) => (
-          <div className="stat" key={k} title={tr(ABILITY, k, a.label)}>
-            <small>{tr(ABBR, k, a.label)}</small>
-            <b>{sign(a.mod)}</b>
-            <span className="score">{a.value}</span>
-            <span className={a.proficient ? 'sv p' : 'sv'}>TR {sign(a.save)}</span>
+          <div className={a.proficient ? 'stele p' : 'stele'} key={k}>
+            <span className="ped" aria-hidden />
+            <div className="stele-in">
+              <small>{tr(ABILITY, k, a.label)}</small>
+              <b>{sign(a.mod)}</b>
+              <span className="score">{a.value}</span>
+              <span className="sv" title={a.proficient ? 'Proficiente na resistência' : undefined}>Resist. <strong>{sign(a.save)}</strong></span>
+            </div>
           </div>
         ))}
       </div>
 
-      {facts.length > 0 && <dl className="mini wide">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+      {facts.length > 0 && <dl className="traits">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
 
       <div className="secs">
-        {s.weapons?.length ? <Section title="Ataques" note={s.weapons.length} open><Items items={s.weapons} /></Section> : null}
-        {s.features?.length ? <Section title={npc ? 'Habilidades e ações' : 'Habilidades'} note={s.features.length} open={npc}><Items items={s.features} /></Section> : null}
+        {s.weapons?.length ? <Section title="Ataques" icon="sword" note={s.weapons.length} open><Items items={s.weapons} /></Section> : null}
+        {s.features?.length ? <Section icon="scroll" title={npc ? 'Habilidades e ações' : 'Habilidades'} note={s.features.length} open={npc}><Items items={s.features} /></Section> : null}
         {s.spells?.length ? <Spells s={s} /> : null}
         {s.inventory?.length || coins ? (
-          <Section title="Inventário" note={coins || s.inventory.length}><Items items={s.inventory} /></Section>
+          <Section title="Inventário" icon="amphora" note={coins || s.inventory.length}><Items items={s.inventory} /></Section>
         ) : null}
         {s.skills?.length ? (
-          <Section title="Perícias" note={`${s.skills.filter((k) => k.proficient).length} treinadas`}>
+          <Section title="Perícias" icon="mask" note={`${s.skills.filter((k) => k.proficient).length} treinadas`}>
             <ul className="skills">
               {s.skills.map((k) => ({ ...k, label: tr(SKILL, k.key, k.label) })).sort((a, b) => a.label.localeCompare(b.label, 'pt-BR')).map((k) => (
                 <li key={k.key} className={k.proficient ? 'p' : ''}><span>{k.label}</span><b>{sign(k.total)}</b></li>
@@ -173,7 +177,7 @@ export function Sheet({ name, img, sheet: s, type }: { name: string; img: string
             </ul>
           </Section>
         ) : null}
-        {s.biographyHtml ? <Section title="Biografia"><Prose html={s.biographyHtml} id="bio" /></Section> : null}
+        {s.biographyHtml ? <Section title="Biografia" icon="quill"><Prose html={s.biographyHtml} id="bio" /></Section> : null}
       </div>
     </article>
   );

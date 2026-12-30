@@ -41,3 +41,14 @@ export const LANGUAGE: Record<string, string> = {
   abyssal: 'Abissal', celestial: 'Celestial', draconic: 'Dracônico', deep: 'Dialeto Subterrâneo', infernal: 'Infernal', primordial: 'Primordial',
   sylvan: 'Silvestre', undercommon: 'Subcomum', druidic: 'Druídico', cant: 'Gíria de Ladrão', minotaur: 'Minotauro',
 };
+export const CONDITION: Record<string, string> = {
+  blinded: 'cego', charmed: 'enfeitiçado', deafened: 'surdo', diseased: 'doente', exhaustion: 'exaustão', frightened: 'amedrontado',
+  grappled: 'agarrado', incapacitated: 'incapacitado', invisible: 'invisível', paralyzed: 'paralisado', petrified: 'petrificado',
+  poisoned: 'envenenado', prone: 'caído', restrained: 'impedido', stunned: 'atordoado', unconscious: 'inconsciente',
+};
+/** Aceita a chave, o nome em inglês ou o objeto que versões antigas da macro enviavam. */
+export function condition(v: unknown): string {
+  const o = v as { name?: unknown; label?: unknown } | null;
+  const name = typeof v === 'string' ? v : typeof o?.name === 'string' ? o.name : typeof o?.label === 'string' ? o.label : '';
+  return CONDITION[name.toLowerCase()] ?? name;
+}
