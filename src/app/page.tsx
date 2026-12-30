@@ -1,25 +1,33 @@
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { currentUser } from '@/lib/session';
-import { docHref, imgHref, type Tree as TreeData } from '@/lib/types';
-import { Tree } from '@/components/Tree';
+import { docHref, imgHref, type Tree } from '@/lib/types';
+import { folderHref, folderView, itemsOf } from '@/lib/folders';
+import { FolderCards, ItemList } from '@/components/Browse';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const me = await currentUser();
-  const tree = await api<TreeData>('/v1/tree');
+  const [me, tree] = await Promise.all([currentUser(), api<Tree>('/v1/tree')]);
   const mine = tree.actors.filter((a) => a.isMine);
-  const isGm = me?.role === 'gm';
+  const diaries = folderView(itemsOf(tree, 'd'), []);
+  const sheets = folderView(itemsOf(tree, 'f'), []);
+  const others = tree.actors.length - mine.length;
 
   return (
     <>
-      <p className="eyebrow">Campanha de D&amp;D 5e</p>
-      <h1>A Hélade dos deuses e dos homens</h1>
-      <p className="lede">
-        Cidades, santuários e regras de um mundo inspirado na Grécia antiga, onde Atenas e Esparta disputam o
-        favor dos deuses. {me ? 'Você está vendo também o que foi liberado para você.' : 'Jogadores da mesa entram para ver as próprias fichas e anotações.'}
-      </p>
+      <section className="hero">
+        <p className="eyebrow">Campanha de D&amp;D 5e</p>
+        <h1>A Hélade dos deuses e dos homens</h1>
+        <p className="lede">
+          Cidades, santuários e regras de um mundo inspirado na Grécia antiga, onde Atenas e Esparta disputam o favor dos deuses.
+          {me ? '' : ' Jogadores da mesa entram para ver as próprias fichas e anotações.'}
+        </p>
+        <form className="search" action="/busca" role="search">
+          <input name="q" placeholder="Buscar uma cidade, um deus, uma regra..." minLength={2} maxLength={80} aria-label="Buscar" />
+          <button>Buscar</button>
+        </form>
+      </section>
 
       {mine.length > 0 && (
         <section>
@@ -28,7 +36,7 @@ export default async function Home() {
             {mine.map((a) => (
               <Link key={a.id} href={docHref(a.id)} className="card tile">
                 {a.img ? <img src={imgHref(a.img)} alt="" /> : <span className="ph">{a.name[0]}</span>}
-                <span><b>{a.name}</b></span>
+                <span><b>{a.name}</b><br /><span className="muted small">abrir ficha ›</span></span>
               </Link>
             ))}
           </div>
@@ -36,22 +44,22 @@ export default async function Home() {
       )}
 
       <section>
-        <h2>Atlas e crônicas</h2>
-        {tree.journals.length ? (
-          <Tree leaves={tree.journals} showLock={!!me} rootLabel="Outros" />
-        ) : (
-          <p className="muted">Nada publicado ainda.</p>
-        )}
+        <div className="sec-head">
+          <h2>Diários</h2>
+          <Link href={folderHref('d', [])} className="more">ver tudo ›</Link>
+        </div>
+        <FolderCards kind="d" folders={diaries.folders} />
+        <ItemList items={diaries.items} showLock={!!me} />
       </section>
 
-      {tree.actors.length > mine.length && (
+      {others > 0 && (
         <section>
-          <h2>{isGm ? 'Todas as fichas e criaturas' : 'Personagens'}</h2>
-          <Tree
-            leaves={tree.actors.filter((a) => !a.isMine)}
-            showLock={!!me}
-            rootLabel="Sem pasta"
-          />
+          <div className="sec-head">
+            <h2>{me?.role === 'gm' ? 'Fichas e criaturas' : 'Personagens'}</h2>
+            <Link href={folderHref('f', [])} className="more">ver tudo ›</Link>
+          </div>
+          <FolderCards kind="f" folders={sheets.folders} />
+          <ItemList items={sheets.items.filter((i) => !i.isMine)} showLock={!!me} />
         </section>
       )}
     </>

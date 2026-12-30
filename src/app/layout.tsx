@@ -22,14 +22,25 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <span className="brand-mark" aria-hidden>Ψ</span> Crônicas da Hélade
             </Link>
             <nav className="nav">
+              <Link href="/d">Diários</Link>
+              <Link href="/f">Fichas</Link>
               <Link href="/busca">Buscar</Link>
               {me?.role === 'gm' && <Link href="/mestre">Mestre</Link>}
-              {me ? <Link href="/conta">{me.foundryUserName ?? me.username}</Link> : <Link href="/entrar">Entrar</Link>}
+              {me ? <Link href="/conta" className="acc">{me.foundryUserName ?? me.username}</Link> : <Link href="/entrar" className="acc">Entrar</Link>}
             </nav>
           </div>
           <div className="meander" aria-hidden />
         </header>
         <main className="wrap">{children}</main>
+        <nav className="bottom" aria-label="Atalhos">
+          <Link href="/"><span aria-hidden>⌂</span>Início</Link>
+          <Link href="/d"><span aria-hidden>❦</span>Diários</Link>
+          <Link href="/f"><span aria-hidden>⚔</span>Fichas</Link>
+          <Link href="/busca"><span aria-hidden>⌕</span>Buscar</Link>
+          {me?.role === 'gm'
+            ? <Link href="/mestre"><span aria-hidden>Ψ</span>Mestre</Link>
+            : <Link href={me ? '/conta' : '/entrar'}><span aria-hidden>☺</span>{me ? 'Conta' : 'Entrar'}</Link>}
+        </nav>
         <footer className="foot wrap">
           Campanha de D&amp;D 5e mantida no Foundry VTT. Projeto aberto:{' '}
           <a href="https://github.com/TheDubiela/campanha-web">site</a> e <a href="https://github.com/TheDubiela/campanha-api">API</a>.

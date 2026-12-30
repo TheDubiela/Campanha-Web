@@ -120,3 +120,69 @@ button.ghost { background: transparent; color: var(--clay); border: 1px solid va
   .brand { font-size: 1rem; }
   .nav { gap: 0.8rem; font-size: 0.88rem; }
 }
+
+/* ---------- Navegação ---------- */
+.small { font-size: 0.85rem; }
+.hero { padding: 0.6rem 0 0.4rem; }
+.hero .search { margin-top: 1.2rem; max-width: 560px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.sec-head h2 { margin-bottom: 0.6rem; }
+.more { font-size: 0.9rem; white-space: nowrap; }
+.tags { margin: 0.3rem 0 0; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 0.15rem; }
+
+.folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.7rem; margin: 0.4rem 0 1rem; }
+.folder {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.15rem;
+  min-height: 92px; padding: 0.8rem 0.9rem; border-radius: 12px; overflow: hidden; text-decoration: none;
+  background: linear-gradient(160deg, #1d2e3a, var(--night)); color: #f3e9d6; border: 1px solid #2c4252;
+}
+.folder img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; opacity: 0.35; }
+.folder-ic { position: absolute; top: 0.55rem; right: 0.75rem; color: var(--gold); font-size: 1.3rem; opacity: 0.8; }
+.folder-name { position: relative; padding-right: 1.4rem; font: 600 1.02rem/1.25 var(--serif); }
+.folder-count { position: relative; font-size: 0.78rem; color: #c9b993; }
+.folder:hover { color: #fff; border-color: var(--gold); }
+
+.list { list-style: none; margin: 0 0 1rem; padding: 0; border-top: 1px solid var(--line); }
+.list li { border-bottom: 1px solid var(--line); }
+.row { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.2rem; text-decoration: none; color: var(--ink); min-height: 48px; }
+.row:hover { background: var(--card); color: var(--ink); }
+.row-name { flex: 1; font-family: var(--serif); font-size: 1.05rem; }
+.row-meta { color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+.chev { color: var(--gold); font-size: 1.3rem; line-height: 1; }
+.av { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; border: 1.5px solid var(--gold); }
+.av.ph { display: grid; place-items: center; background: var(--night); color: var(--gold); font-family: var(--serif); }
+
+.tabs {
+  position: sticky; top: 54px; z-index: 3; display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none;
+  margin: 0.6rem -1rem 0.4rem; padding: 0.55rem 1rem; background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; padding: 0.38rem 0.8rem; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; font-size: 0.88rem; white-space: nowrap; }
+.tab.on { background: var(--night); color: #f6ecd8; border-color: var(--night); }
+.page { margin: 1rem 0 1.5rem; }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 1.2rem 0; }
+.pg { display: grid; gap: 0.1rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-decoration: none; color: var(--ink); }
+.pg small { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.pg span { font-family: var(--serif); }
+.pg.next { text-align: right; }
+.pg:hover { border-color: var(--gold); color: var(--ink); }
+.near-label { margin: 1.6rem 0 -0.6rem; }
+
+.bottom { display: none; }
+@media (max-width: 640px) {
+  .nav a:not(.acc) { display: none; }
+  main { padding-bottom: 5.5rem; }
+  .foot { padding-bottom: 6rem; }
+  .bottom {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 6;
+    background: var(--night); border-top: 2px solid #3b4f5c; padding: 0.35rem 0 calc(0.35rem + env(safe-area-inset-bottom));
+  }
+  .bottom a { display: grid; justify-items: center; gap: 0.1rem; color: #d9cdb6; text-decoration: none; font-size: 0.7rem; padding: 0.2rem 0; }
+  .bottom a span { font-size: 1.15rem; color: var(--gold); line-height: 1.2; }
+  .tabs { top: 50px; }
+}
+
+.filter { margin: 0.2rem 0 0.8rem; }
+.filter input { width: 100%; }
