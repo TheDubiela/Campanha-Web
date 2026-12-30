@@ -3,7 +3,7 @@ import { apiOrNull } from '@/lib/api';
 const PRIMARY = ['Dwarf', 'Elf', 'Gnome', 'Halfling', 'Orc'];
 // Nomes exatamente como aparecem no D&D Beyond, para a busca encontrar.
 const ELF_ONLY = ['Elf Drow', 'Elf Eladrin', 'Elf High', 'Elf Pallid', 'Elf Sea', 'Elf Shadar-kai', 'Elf Wood'].map((n) => `[Secundaria] ${n}`);
-const SECONDARY = ['[Secundaria] Half-Elf', '[Secundaria] Half-Orc', '[Secundaria] Lupino', '[Secundaria] Minotaur', '[Secundario] Winged Kobold'];
+const SECONDARY = ['[Secundaria] Half-Elf', '[Secundaria] Half-Orc', '[Secundaria] Lupino', '[Secundaria] Minotaur'];
 const TERTIARY = [...['Acido', 'Cold', 'Fire', 'Lightning', 'Necrotic', 'Poison', 'Psychic', 'Radiant', 'Thunder'].map((t) => `[Terceario] Aasimar (${t})`), '[Terceario] Reborn'];
 
 const Names = ({ items }: { items: string[] }) => <ul className="names">{items.map((n) => <li key={n}>{n}</li>)}</ul>;
@@ -34,6 +34,7 @@ export async function CreateGuide({ intro = true }: { intro?: boolean }) {
           <p>Na lista de espécies (<b>Species</b>), filtre por <b>Homebrew</b> e escolha a versão da campanha se quiser uma destas:</p>
           <ul className="picks">{PRIMARY.map((n) => <li key={n}>{n}{n === 'Elf' && <small>sem sub-raça</small>}</li>)}</ul>
           <p><b>Quer outra raça?</b> Pode, sem problema, desde que ela não seja uma variante dessas cinco nem esteja nas listas do passo 3.</p>
+          <p><b>Fora da campanha:</b> Tiefling, Kobold e Dragonborn não estão disponíveis para personagens de jogadores.</p>
         </li>
         <li>
           <h3>Misture, se quiser</h3>
