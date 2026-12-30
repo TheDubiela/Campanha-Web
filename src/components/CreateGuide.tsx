@@ -1,10 +1,33 @@
 import { apiOrNull } from '@/lib/api';
 
-// Nomes exatamente como aparecem no D&D Beyond, para a busca encontrar.
-const SECONDARY = ['[Secundaria] Half-Elf', '[Secundaria] Half-Orc', '[Secundaria] Lupino', '[Secundaria] Minotaur'];
-const TERTIARY = [...['Acido', 'Cold', 'Fire', 'Lightning', 'Necrotic', 'Poison', 'Psychic', 'Radiant', 'Thunder'].map((t) => `[Terceario] Aasimar (${t})`), '[Terceario] Reborn'];
+type Race = [name: string, gives: string];
+const SECONDARY: Race[] = [
+  ['Goliath', 'reduz dano com uma reação, resiste a frio'],
+  ['Leonin', 'garras e um rugido que amedronta'],
+  ['Bugbear', 'braços longos, Furtividade e dano extra em quem ainda não agiu'],
+  ['Centaur', 'cascos e investida'],
+  ['Firbolg', 'fica invisível por um instante e conjura duas magias'],
+  ['Loxodon', 'pele grossa, tromba e calma contra medo e encanto'],
+  ['Satyr', 'cabeçada, saltos maiores, Atuação e Persuasão'],
+  ['Tabaxi', 'garras, escalada e arrancada'],
+  ['Locathah', 'nada, respira na água e tem escamas duras'],
+  ['Minotaur', 'chifres que ferem e empurram'],
+  ['Lupino', 'o povo-lobo: mordida e faro apurado'],
+  ['Shifter', 'assume traços de fera por 1 minuto'],
+  ['Triton', 'nada, respira na água e controla ar e mar'],
+  ['Genasi (Water)', 'nada, respira na água e usa magia de água'],
+  ['Half-Elf', 'duas perícias e proteção contra encanto'],
+  ['Half-Orc', 'aguenta de pé com 1 PV e crítico mais forte'],
+];
+const TERTIARY: Race[] = [
+  ['Aasimar', 'toque divino com asas e dano extra: Acid, Cold, Fire, Lightning, Necrotic, Poison, Psychic, Radiant ou Thunder'],
+  ['Reborn', 'morreu e voltou'],
+  ['Dhampir', 'mordida de vampiro e anda pelas paredes'],
+  ['Dragonborn', 'sopro de dragão e, no nível 5, asas'],
+  ['Kobold', 'um draconato menor e mais ágil'],
+];
 
-const Names = ({ items }: { items: string[] }) => <ul className="names">{items.map((n) => <li key={n}>{n}</li>)}</ul>;
+const Names = ({ items }: { items: Race[] }) => <ul className="names">{items.map(([n, g]) => <li key={n}><b>{n}</b>: {g}</li>)}</ul>;
 
 /** Guia de criação de personagem. O link da campanha vem da API e só para quem está logado. */
 export async function CreateGuide({ intro = true }: { intro?: boolean }) {
@@ -24,27 +47,27 @@ export async function CreateGuide({ intro = true }: { intro?: boolean }) {
 
       <ol className="steps">
         <li>
-          <h3>Entre na campanha e ligue o Homebrew</h3>
-          <p>Abra o link acima, entre na sua conta do D&amp;D Beyond e crie um personagem novo. Na primeira tela da criação (<b>Home</b>), ligue a opção <b>Homebrew</b>. Sem ela, as misturas do passo 4 não aparecem.</p>
+          <h3>Entre na campanha</h3>
+          <p>Abra o link acima, entre na sua conta do D&amp;D Beyond e crie um personagem novo.</p>
         </li>
         <li>
           <h3>Escolha a raça principal</h3>
-          <p>Use as raças dos livros, do jeito normal. Elfos escolhem a linhagem como sempre, e Tiefling, Kobold e Dragonborn também valem.</p>
-          <p>Só não use como raça principal as que estão nas listas do passo 3: elas entram como mistura.</p>
+          <p>Use as raças dos livros, do jeito normal. Elfos escolhem a linhagem como sempre.</p>
+          <p>Só não valem como principal: <b>Half-Elf, Half-Orc, Aasimar, Reborn, Dhampir, Dragonborn e Kobold</b>. Essas entram como mistura, no passo 3.</p>
         </li>
         <li>
-          <h3>Misture, se quiser</h3>
+          <h3>Pense na mistura, se quiser</h3>
           <p>As raças secundárias e terciárias se somam à principal. Dá para ser, por exemplo, um <b>elfo meio-orc aasimar</b>: Elf + Half-Orc + Aasimar (Lightning).</p>
-          <p>Duas misturas não valem: <b>Elf com Half-Elf</b> e <b>Orc com Half-Orc</b>.</p>
+          <p>Não vale repetir a mesma raça nas duas camadas, nem juntar <b>Elf com Half-Elf</b>, <b>Orc com Half-Orc</b> ou <b>Dragonborn com Kobold</b>.</p>
           <details><summary>Secundárias <span className="count">{SECONDARY.length}</span></summary><Names items={SECONDARY} /></details>
           <details><summary>Terciárias <span className="count">{TERTIARY.length}</span></summary><Names items={TERTIARY} /></details>
         </li>
         <li>
-          <h3>Adicione as secundárias e terciárias como talentos</h3>
-          <p>Elas não aparecem na lista de raças: são <b>feats</b>, colocados depois que a ficha estiver pronta. Na ficha, abra <b>Features &amp; Traits</b>, depois <b>Feats</b> e <b>Manage Feats</b>, e procure pelo nome, como <b>[Secundaria]</b> ou <b>[Terceario]</b>.</p>
+          <h3>Conte ao mestre qual mistura você quer</h3>
+          <p>As misturas não ficam no D&amp;D Beyond. O mestre coloca na sua ficha do Foundry, com ataques e efeitos prontos.</p>
         </li>
       </ol>
-      <p className="muted">Terminou? Avise o mestre. A ficha aparece aqui depois que ele a trouxer para o Foundry e atualizar o site.</p>
+      <p className="muted">A ficha aparece aqui no site depois que o mestre a trouxer para o Foundry e atualizar.</p>
     </section>
   );
 }
