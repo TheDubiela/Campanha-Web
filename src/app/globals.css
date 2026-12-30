@@ -373,3 +373,26 @@ button.link.danger { color: #9b2c1d; }
 .names { margin: 0; padding: 0 0.9rem 0.7rem 2rem; }
 .names li { padding: 0.15rem 0; }
 @media (max-width: 480px) { .guide { padding-inline: 1rem; } .steps > li { padding-left: 2.7rem; } .steps > li::before { width: 32px; height: 32px; } .steps > li:not(:last-child)::after { left: 16px; } }
+
+/* ---------- Raças ---------- */
+.race-note { margin: -0.3rem 0 0.8rem; font-size: 0.95rem; }
+.races { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 0.7rem; }
+.race { display: flex; align-items: center; gap: 0.9rem; padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; }
+.race:hover { border-color: var(--gold); color: var(--ink); }
+.race-txt { display: grid; min-width: 0; }
+.race-txt b { font: 600 1.12rem/1.3 var(--serif); }
+.race-txt span { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+.race-seal { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: 600 1.4rem/1 var(--serif); color: #fff3d8; border: 2px solid var(--gold); background: var(--aegean); box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.18); }
+.secundaria .race-seal { background: var(--clay); }
+.terciaria .race-seal { background: #4b3a63; }
+.race-head { display: flex; align-items: center; gap: 1.1rem; margin: 0.8rem 0 1.4rem; }
+.race-head .race-seal { width: 76px; height: 76px; font-size: 2.2rem; border-width: 3px; }
+.race-head h1 { margin: 0; }
+.race-head p { margin: 0.2rem 0 0; color: var(--muted); }
+.lives { list-style: none; margin: 0 0 1.4rem; padding: 0.2rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.lives li { display: grid; grid-template-columns: 190px 1fr; gap: 0 0.8rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+.lives li:last-child { border: 0; }
+.lives a, .lives b { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; }
+.race-traits div { grid-template-columns: 190px 1fr; }
+@media (max-width: 560px) { .lives li, .race-traits div { grid-template-columns: 1fr; gap: 0.1rem; } }
+@media (max-width: 480px) { .race-traits ~ .table-wrap table { font-size: 0.82rem; } .race-traits ~ .table-wrap :is(th, td) { padding: 0.5em 0.4em; overflow-wrap: anywhere; } .race-traits ~ .table-wrap td b { font-weight: 600; } }

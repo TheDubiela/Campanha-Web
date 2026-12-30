@@ -23,6 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
             <nav className="nav">
               <Link href="/d">Diários</Link>
+              <Link href="/racas">Raças</Link>
               <Link href="/f">Fichas</Link>
               <Link href="/busca">Buscar</Link>
               {me?.role === 'gm' && <Link href="/mestre">Mestre</Link>}

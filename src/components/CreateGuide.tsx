@@ -1,34 +1,11 @@
+import Link from 'next/link';
 import { apiOrNull } from '@/lib/api';
+import { RACES, raceHref, type Race } from '@/lib/races';
 
-type Race = [name: string, gives: string];
-const SECONDARY: Race[] = [
-  ['Goliath', 'reduz dano com uma reação, resiste a frio'],
-  ['Leonin', 'garras e um rugido que amedronta'],
-  ['Bugbear', 'braços longos, Furtividade e dano extra em quem ainda não agiu'],
-  ['Centaur', 'cascos e investida'],
-  ['Firbolg', 'fica invisível por um instante e conjura duas magias'],
-  ['Loxodon', 'pele grossa, tromba e calma contra medo e encanto'],
-  ['Satyr', 'cabeçada, saltos maiores, Atuação e Persuasão'],
-  ['Tabaxi', 'garras, escalada e arrancada'],
-  ['Locathah', 'nada, respira na água e tem escamas duras'],
-  ['Minotaur', 'chifres que ferem e empurram'],
-  ['Lupino', 'o povo-lobo: mordida e faro apurado'],
-  ['Shifter', 'assume traços de fera por 1 minuto'],
-  ['Triton', 'nada, respira na água e controla ar e mar'],
-  ['Genasi (Water)', 'nada, respira na água e usa magia de água'],
-  ['Half-Elf', 'duas perícias e proteção contra encanto'],
-  ['Half-Orc', 'aguenta de pé com 1 PV e crítico mais forte'],
-];
-const TERTIARY: Race[] = [
-  ['Aasimar', 'toque divino com asas e dano extra: Acid, Cold, Fire, Lightning, Necrotic, Poison, Psychic, Radiant ou Thunder'],
-  ['Tiefling', 'herança de outros planos, com magias e resistência: Acid, Cold, Fire, Lightning, Necrotic, Poison, Psychic ou Thunder'],
-  ['Reborn', 'morreu e voltou'],
-  ['Dhampir', 'mordida de vampiro e anda pelas paredes'],
-  ['Dragonborn', 'sopro de dragão e, no nível 5, asas'],
-  ['Kobold', 'um draconato menor e mais ágil'],
-];
+const SECONDARY = RACES.filter((r) => r.tier === 'secundaria');
+const TERTIARY = RACES.filter((r) => r.tier === 'terciaria');
 
-const Names = ({ items }: { items: Race[] }) => <ul className="names">{items.map(([n, g]) => <li key={n}><b>{n}</b>: {g}</li>)}</ul>;
+const Names = ({ items }: { items: Race[] }) => <ul className="names">{items.map((r) => <li key={r.slug}><Link href={raceHref(r)}><b>{r.en}</b></Link>: {r.short}</li>)}</ul>;
 
 /** Guia de criação de personagem. O link da campanha vem da API e só para quem está logado. */
 export async function CreateGuide({ intro = true }: { intro?: boolean }) {
@@ -54,6 +31,7 @@ export async function CreateGuide({ intro = true }: { intro?: boolean }) {
         <li>
           <h3>Escolha a raça principal</h3>
           <p>Use as raças dos livros, do jeito normal. Elfos escolhem a linhagem como sempre.</p>
+          <p>Em dúvida? Veja em <Link href="/racas">Raças do mundo</Link> quem são, onde e como vivem.</p>
           <p>Só não valem como principal: <b>Half-Elf, Half-Orc, Aasimar, Tiefling, Reborn, Dhampir, Dragonborn e Kobold</b>. Essas entram como mistura, no passo 3.</p>
         </li>
         <li>

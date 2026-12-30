@@ -61,6 +61,14 @@ export default async function Home() {
         <ItemList items={diaries.items} showLock={!!me} />
       </section>
 
+      <section>
+        <h2>Raças do mundo</h2>
+        <Link href="/racas" className="card tile">
+          <span className="ph">Λ</span>
+          <span><b>Os povos da Hélade</b><br /><span className="muted small">quem são, onde e como vivem e o que sabem fazer ›</span></span>
+        </Link>
+      </section>
+
       {recent.length > 0 && (
         <section>
           <h2>Comentários recentes</h2>
