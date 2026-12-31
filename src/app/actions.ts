@@ -82,7 +82,7 @@ export async function revokeAccount(f: FormData) {
   revalidatePath('/mestre');
 }
 
-const DOC = /^JournalEntry\.[A-Za-z0-9]{16}\.JournalEntryPage\.[A-Za-z0-9]{16}$/;
+const DOC = /^(?:JournalEntry\.[A-Za-z0-9]{16}\.JournalEntryPage|Actor)\.[A-Za-z0-9]{16}$/;
 const UUID = /^[0-9a-f-]{36}$/;
 const refresh = () => revalidatePath('/doc/[id]', 'page');
 /** Texto do comentário; o limite de verdade é da API, este só evita mandar um arquivo inteiro. */

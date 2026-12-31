@@ -7,6 +7,8 @@ import type { Comment } from '@/lib/types';
 
 type Item = Comment & { when: string };
 const MAX = 2000;
+/** Nos diários são comentários; na ficha, anotações. */
+type Kind = 'comentario' | 'anotacao';
 
 function Field({ initial = '', label }: { initial?: string; label: string }) {
   const [v, setV] = useState(initial);
@@ -18,15 +20,15 @@ function Field({ initial = '', label }: { initial?: string; label: string }) {
   );
 }
 
-function NewComment({ doc, me }: { doc: string; me: string }) {
+function NewComment({ doc, me, kind }: { doc: string; me: string; kind: Kind }) {
   const [s, act, busy] = useActionState(addComment, undefined);
   return (
     <form action={act} className="cm-form">
       <input type="hidden" name="doc" value={doc} />
       {/* A chave muda a cada envio que deu certo, e o campo volta vazio; com erro, o texto fica. */}
-      <Field key={s?.ok ?? 'novo'} label={`Comentar como ${me}`} />
+      <Field key={s?.ok ?? 'novo'} label={kind === 'anotacao' ? `Anotar como ${me}` : `Comentar como ${me}`} />
       {s?.error && <p className="err" role="alert">{s.error}</p>}
-      <button disabled={busy}>{busy ? 'Enviando...' : 'Comentar'}</button>
+      <button disabled={busy}>{busy ? 'Enviando...' : kind === 'anotacao' ? 'Anotar' : 'Comentar'}</button>
     </form>
   );
 }
@@ -40,7 +42,7 @@ function EditForm({ c, close }: { c: Item; close: () => void }) {
   return (
     <form action={act} className="cm-form">
       <input type="hidden" name="id" value={c.id} />
-      <Field initial={c.text} label="Editar comentário" />
+      <Field initial={c.text} label="Editar texto" />
       {s?.error && <p className="err" role="alert">{s.error}</p>}
       <span className="cm-row"><button disabled={busy}>Salvar</button><button type="button" className="ghost" onClick={close}>Cancelar</button></span>
     </form>
@@ -79,17 +81,18 @@ function One({ c }: { c: Item }) {
   );
 }
 
-export function Comments({ doc, me, loginHref, restricted, items }: { doc: string; me: string | null; loginHref: string; restricted: boolean; items: Item[] }) {
+export function Comments({ doc, me, loginHref, restricted, items, kind = 'comentario' }: { doc: string; me: string | null; loginHref: string; restricted: boolean; items: Item[]; kind?: Kind }) {
+  const [title, what] = kind === 'anotacao' ? ['Anotações', 'esta ficha'] : ['Comentários', 'esta página'];
   return (
-    <section className="cms" aria-label="Comentários">
-      <h2>Comentários{items.length > 0 && <span className="count">{items.length}</span>}</h2>
+    <section className="cms" aria-label={title}>
+      <h2>{title}{items.length > 0 && <span className="count">{items.length}</span>}</h2>
       {!me ? (
-        <p className="muted"><Link href={loginHref}>Entre</Link> para ver e escrever comentários.</p>
+        <p className="muted"><Link href={loginHref}>Entre</Link> para ver e escrever {title.toLowerCase()}.</p>
       ) : (
         <>
-          <p className="muted small">{restricted ? 'Só quem tem acesso a esta página e o mestre veem os comentários.' : 'Só jogadores logados veem os comentários.'}</p>
+          <p className="muted small">{restricted ? `Só quem tem acesso a ${what} e o mestre veem.` : `Só jogadores logados veem ${kind === 'anotacao' ? 'as anotações' : 'os comentários'}.`}</p>
           {items.length > 0 && <ul className="cm-list">{items.map((c) => <One key={c.id} c={c} />)}</ul>}
-          <NewComment doc={doc} me={me} />
+          <NewComment doc={doc} me={me} kind={kind} />
         </>
       )}
     </section>

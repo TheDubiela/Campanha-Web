@@ -71,7 +71,7 @@ export default async function Home() {
 
       {recent.length > 0 && (
         <section>
-          <h2>Comentários recentes</h2>
+          <h2>Comentários e anotações recentes</h2>
           {recent.map((c) => (
             <Link key={c.id} href={docHref(c.docId)} className="recent">
               <span><b>{c.author}</b> em {c.journalName && c.journalName !== c.pageName ? `${c.journalName}, ${c.pageName}` : c.pageName}<small>{when(c.createdAt)}</small></span>

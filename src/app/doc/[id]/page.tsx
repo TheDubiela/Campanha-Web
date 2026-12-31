@@ -69,6 +69,9 @@ export default async function DocPage({ params }: Props) {
   const lock = !doc.isPublic && me ? <span className="badge lock">restrito</span> : null;
   const folder = (doc.body.folderPath as string[] | undefined) ?? [];
 
+  // null: visitante, ou API ainda sem comentários para este tipo.
+  const comments = me ? (await apiOrNull<{ comments: Comment[] }>(`/v1/docs/${encodeURIComponent(doc.id)}/comments`))?.comments ?? null : null;
+
   if (doc.kind === 'actor') {
     const sib = siblings(itemsOf(tree, 'f'), doc.id);
     return (
@@ -76,6 +79,16 @@ export default async function DocPage({ params }: Props) {
         <Crumbs kind="f" path={folder} />
         <p className="tags">{lock}{doc.isMine ? <span className="badge mine">sua ficha</span> : null}</p>
         <Sheet name={doc.name} img={(doc.body.img as string) ?? null} type={String(doc.body.type)} sheet={doc.body.sheet as SheetData} />
+        {me && comments && (
+          <Comments
+            kind="anotacao"
+            doc={doc.id}
+            me={me.foundryUserName ?? me.username}
+            loginHref="/entrar"
+            restricted={!doc.isPublic}
+            items={comments.map((c) => ({ ...c, when: when(c.createdAt) }))}
+          />
+        )}
         <Neighbors prev={sib.prev} next={sib.next} label="Outras fichas da pasta" />
       </div>
     );
@@ -91,8 +104,6 @@ export default async function DocPage({ params }: Props) {
   }
 
   const pages = doc.children;
-  // null: visitante, ou API ainda sem comentários.
-  const comments = me ? (await apiOrNull<{ comments: Comment[] }>(`/v1/docs/${encodeURIComponent(doc.id)}/comments`))?.comments ?? null : null;
   const sib = siblings(itemsOf(tree, 'd'), doc.id);
 
   return (
