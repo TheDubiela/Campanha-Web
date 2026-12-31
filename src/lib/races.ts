@@ -478,9 +478,10 @@ export const RACES: Race[] = [
   },
   {
     slug: 'tiefling', name: 'Tiefling', en: 'Tiefling', tier: 'terciaria', main: false,
-    short: 'herança de outros planos, com magias e resistência',
+    short: 'marca de um deus, com magias e resistência',
     about: [
-      'Chifres, cauda, olhos de cor impossível: a marca de uma herança que não é deste mundo. Ela pode vir de sangue antigo ou, mais raramente, da Forja de Hephaestus.',
+      'Chifres, cauda, olhos de cor impossível: um tiefling traz no corpo a marca de um deus. Ela pode passar de pais para filhos ou, mais raramente, surgir na Forja de Hephaestus.',
+      'A aparência varia com a origem. Os de Elis são magros a ponto de parecer esqueletos, com um ar de quem já morreu, e é por causa deles que muita gente desconfia de todos.',
     ],
     places: [
       ['Elis', 'ninguém os olha com estranhamento'],
@@ -599,7 +600,7 @@ export const RACES: Race[] = [
 export const TIERS: { tier: Tier; title: string; note: string }[] = [
   { tier: 'principal', title: 'Principais', note: 'Vêm dos livros e são a base do personagem.' },
   { tier: 'secundaria', title: 'Secundárias', note: 'Somam-se à principal. Quase todas também podem ser a principal.' },
-  { tier: 'terciaria', title: 'Terciárias', note: 'Marcas que mudam alguém: um toque divino, uma herança, uma volta da morte. Só entram como mistura.' },
+  { tier: 'terciaria', title: 'Terciárias', note: 'Marcas que mudam alguém: um toque divino, a marca de um deus, uma volta da morte. Só entram como mistura.' },
 ];
 
 export const raceBySlug = (slug: string) => RACES.find((r) => r.slug === slug);
